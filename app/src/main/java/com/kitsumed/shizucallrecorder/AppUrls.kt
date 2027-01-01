@@ -12,7 +12,7 @@ package com.kitsumed.shizucallrecorder
  * Centralised repository for all external URLs used throughout the app.
  */
 object AppUrls {
-    /** The main GitHub repository for the project. */
+    /** The GitHub repository of the original project this fork is based on. */
     const val GITHUB_REPOSITORY = "https://github.com/kitsumed/ShizuCallRecorder"
 
     /** The GitHub Sponsors page for the project, where users can financially support. */
@@ -22,7 +22,7 @@ object AppUrls {
     const val GITHUB_WIKI = "https://kitsumed.github.io/ShizuCallRecorder/SUPPORT"
 
     /** The URL to open when the user wants to report a bug or create a new issue. */
-    const val GITHUB_NEW_ISSUE = "https://github.com/kitsumed/ShizuCallRecorder/issues/new/choose"
+    const val GITHUB_NEW_ISSUE = "https://github.com/Angellusdraco/graballamadas/issues"
 
     /** The Shizuku project website/repository. */
     const val SHIZUKU_WEBSITE = "https://github.com/thedjchi/Shizuku"

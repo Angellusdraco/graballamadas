@@ -11,8 +11,8 @@
     <string name="general_resume">Reanudar</string>
     <string name="general_outgoing">saliente</string>
     <string name="general_system_limitation">Limitación del sistema</string>
-    <string name="general_system_limitation_message">ShizuCallRecorder no funcionará en este dispositivo ya que tu aplicación de shell no tiene los permisos necesarios:\n\n%1$s\n\nNo puedes hacer nada al respecto; la aplicación no puede funcionar y se cerrará ahora.</string>
-    <string name="disclaimer_title">Bienvenido a ShizuCallRecorder</string>
+    <string name="general_system_limitation_message">Graballamadas no funcionará en este dispositivo ya que tu aplicación de shell no tiene los permisos necesarios:\n\n%1$s\n\nNo puedes hacer nada al respecto; la aplicación no puede funcionar y se cerrará ahora.</string>
+    <string name="disclaimer_title">Bienvenido a Graballamadas</string>
     <string name="disclaimer_wiki_link_KEYWORD">Wiki</string>
     <string name="disclaimer_introduction">Por favor, abre y lee las instrucciones de configuración en nuestra Wiki antes de continuar. Luego, lee el descargo de responsabilidad que aparece a continuación.</string>
     <string name="disclaimer_checkbox_label">He leído el descargo de responsabilidad y comprendo los requisitos legales, las responsabilidades y las limitaciones técnicas de este software.</string>
@@ -206,4 +206,6 @@
     <string name="recording_error_binder_call_failed">No se pudo iniciar la grabación. Se produjo un error al llamar al método binder de ShellService.</string>
     <string name="recording_failure_capture_is_silent">El motor de grabación canceló la grabación al detectar silencio en todas las fuentes de audio. Pruebe con una fuente de audio diferente o con otros ajustes de captura. Si el problema persiste, consulte la documentación de solución de problemas.</string>
     <string name="placeholder_sim_slot_index_desc">Índice de la ranura SIM de la llamada (1, 2). -1 si se desconoce.</string>
+    <string name="fork_notice">Este software es un FORK (versión modificada) de ShizuCallRecorder, de kitsumed, disponible en https://github.com/kitsumed/ShizuCallRecorder. No es oficial ni cuenta con el respaldo de su autor.</string>
+    <string name="fork_open_original">Abrir el proyecto original</string>
 </resources>

@@ -38,7 +38,7 @@
     <string name="a11y_overlay_recording_stopped">녹음 준비됨</string>
     <string name="a11y_overlay_drag_handle">드래그 핸들, 길게 누른 뒤 드래그하여 오버레이를 이동하세요</string>
     <string name="a11y_contact_photo">%1$s의 사진</string>
-    <string name="disclaimer_title">ShizuCallRecorder 사용을 환영합니다</string>
+    <string name="disclaimer_title">Graballamadas 사용을 환영합니다</string>
     <string name="disclaimer_wiki_link_KEYWORD">위키</string>
     <string name="disclaimer_introduction">진행하기 전 저희 위키의 설정 안내를 열고 읽어 주세요. 그 뒤, 하단의 면책 조항을 읽어 주세요.</string>
     <string name="disclaimer_wait">%1$d초 대기</string>
@@ -198,7 +198,7 @@
     <string name="audio_source_voice_recognition_description">음성 인식에 맞게 조정된 마이크 오디오 소스입니다.</string>
     <string name="audio_source_voice_comm_description">음성 소통에 맞게 조정된 마이크 오디오 소스입니다. 메아리 효과 상쇄가 내장되어 있습니다.</string>
     <string name="call_detection_mode_incallservice_description">최신 InCallService API를 사용하세요. 이 모드가 더 효율적이며 수많은 정보를 활용해 통화를 더욱 잘 감지합니다.</string>
-    <string name="general_system_limitation_message">셸 애플리케이션에 필요한 권한이 없어서 ShizuCallRecorder는 이 기기에서 동작하지 않습니다. 필요한 권한:\n\n%1$s\n\n이에 대해 사용자가 할 수 있는 조치가 없습니다. 앱이 기능할 수 없으며 곧 종료됩니다.</string>
+    <string name="general_system_limitation_message">셸 애플리케이션에 필요한 권한이 없어서 Graballamadas는 이 기기에서 동작하지 않습니다. 필요한 권한:\n\n%1$s\n\n이에 대해 사용자가 할 수 있는 조치가 없습니다. 앱이 기능할 수 없으며 곧 종료됩니다.</string>
     <string name="call_detection_mode_notification_listener_description">앱에서 게시한 알림으로부터 통화를 감지합니다. CallStyle 템플릿을 완벽하게 지원하며, 최선형 범용 감지 기능을 제공합니다. 앱별 지원은 제공하지 않습니다.</string>
     <string name="audio_source_remote_submix_description">스피커로 전송되는 오디오를 그대로 캡처합니다. 기기 소리를 멈춥니다.</string>
     <string name="call_detection_mode_phonestate_description">비권장 필드를 포함한 구형 전화 상태 브로드캐스트를 사용합니다. 이 모드는 경쟁 조건에 매우 취약하며 제공하는 정보가 제한적입니다.</string>

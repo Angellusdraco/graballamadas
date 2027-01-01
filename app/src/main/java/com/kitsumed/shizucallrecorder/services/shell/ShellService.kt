@@ -17,6 +17,7 @@ import com.kitsumed.shizucallrecorder.IRecordingCallback
 import com.kitsumed.shizucallrecorder.IShellService
 import com.kitsumed.shizucallrecorder.data.recording.RecordingPlan
 import com.kitsumed.shizucallrecorder.services.shell.recording.ShellRecordingEngine
+import com.kitsumed.shizucallrecorder.services.shell.utils.ExitWatchdog
 import com.kitsumed.shizucallrecorder.services.shell.utils.ShellWorkarounds
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import java.util.concurrent.atomic.AtomicBoolean
@@ -126,8 +127,13 @@ class ShellService : IShellService.Stub {
      */
     override fun destroy() {
         AppLogger.i("ShellService.destroy() – terminating shell process")
-        stopRecording()
-        exitProcess(0)
+        // Shizuku asks only once. If the cleanup hangs or throws, the process must end anyway.
+        ExitWatchdog.arm()
+        try {
+            stopRecording()
+        } finally {
+            exitProcess(0)
+        }
     }
 
     /**

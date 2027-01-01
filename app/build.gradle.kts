@@ -18,12 +18,6 @@ val libphonenumberArtifact = configurations.create("libphonenumberArtifact") {
     isCanBeResolved = true
 }
 
-// Detect if we're running in a CI environment (e.g., GitHub Actions).
-val isEnvironmentGithubCI = providers.environmentVariable("GITHUB_ACTIONS").isPresent
-
-// Detect if we want to bypass signing checks
-val shouldSkipSigning = providers.environmentVariable("SKIP_SIGNING").orNull?.toBoolean() ?: false
-
 abstract class ExtractMetadataTask : Sync() {
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -65,21 +59,21 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kitsumed.shizucallrecorder"
+        applicationId = "com.angellusdraco.graballamadas"
         minSdk = 30
         targetSdk = 37
         // Keep theses two values hard-coded here and update them per version. (To keep F-Droid compatibility since their parser is very basic)
-        versionCode = 21
-        versionName = "2.1.0"
+        versionCode = 2101
+        versionName = "2.1.0-graba.1"
     }
     signingConfigs {
-        // Signing config for CI environments.
-        create("ci-release") {
-            if (isEnvironmentGithubCI && !shouldSkipSigning) {
-                storeFile = file(System.getenv("KEYSTORE_FILE") ?: throw GradleException("Keystore file not provided for release signing. env variable: KEYSTORE_FILE"))
-                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: throw GradleException("Keystore password not provided for release signing. env variable: KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS") ?: throw GradleException("Key alias not provided for release signing. env variable: KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD") ?:throw GradleException("Key password not provided for release signing. env variable: KEY_PASSWORD")
+        // Own key if the environment provides one. Otherwise release builds use the debug key of the machine.
+        create("own") {
+            System.getenv("KEYSTORE_FILE")?.let {
+                storeFile = file(it)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
     }
@@ -91,15 +85,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (isEnvironmentGithubCI) {
-                logger.lifecycle("Configuring release build for CI environment. Official release signing keys will be used.")
-                if (shouldSkipSigning) {
-                    logger.warn("WARNING: SKIP_SIGNING is set. The build will NOT be signed, which may cause installation to fail on Android Devices. Do not set SKIP_SIGNING when BUILDING the apk! You can for other tasks.")
-                } else
-                {
-                    signingConfig = signingConfigs.getByName("ci-release")
-                }
-            }
+            signingConfig = signingConfigs.getByName(if (System.getenv("KEYSTORE_FILE") != null) "own" else "debug")
         }
     }
     compileOptions {

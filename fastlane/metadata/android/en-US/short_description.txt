@@ -1,1 +1,0 @@
-Empowers ADB through Shizuku to record phone calls on non-rooted device! 

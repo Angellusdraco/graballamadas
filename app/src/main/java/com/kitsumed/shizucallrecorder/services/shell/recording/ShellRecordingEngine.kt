@@ -9,6 +9,7 @@
 package com.kitsumed.shizucallrecorder.services.shell.recording
 
 import android.media.AudioRecord
+import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import com.kitsumed.shizucallrecorder.IRecordingCallback
@@ -18,6 +19,7 @@ import com.kitsumed.shizucallrecorder.services.shell.recording.capture.IAudioCap
 import com.kitsumed.shizucallrecorder.services.shell.recording.encoding.AudioEncoder
 import com.kitsumed.shizucallrecorder.services.shell.recording.processing.PcmProcessor
 import com.kitsumed.shizucallrecorder.services.shell.recording.processing.RecordingClock
+import com.kitsumed.shizucallrecorder.services.shell.utils.ExitWatchdog
 import com.kitsumed.shizucallrecorder.utils.AppLogger
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -66,11 +68,26 @@ class ShellRecordingEngine {
      */
     private val shutdownHookThread = Thread({
         if (recordingActive.get()) {
+            // If stop() hangs here the process would never exit, so force it.
+            ExitWatchdog.arm()
             // This lambda caller cannot be resolved from the stack trace on release builds.
             AppLogger.w("SCR:ShellRecordingEngine", "Shell process died unexpectedly with an active recording session. Finalizing recording...")
             stop()
         }
     }, "ShellRecordingEngine-ShutdownHook")
+
+    /**
+     * Ends the session when the app process dies (crash, force stop, uninstall), without depending on Shizuku to tell us.
+     * Otherwise the microphone capture and the playback audio policy could stay active with no app to stop them.
+     */
+    private val appDeathRecipient = IBinder.DeathRecipient {
+        thread(name = "ShellRecordingEngine-AppDeath", isDaemon = true) {
+            AppLogger.w("SCR:ShellRecordingEngine", "The app process died during a recording session. Releasing the audio.")
+            val watchdog = ExitWatchdog.arm()
+            stop()
+            watchdog.cancel()
+        }
+    }
 
     private var encoder: AudioEncoder? = null
 
@@ -107,6 +124,9 @@ class ShellRecordingEngine {
                 this.outputFile = outputFile
                 this.currentPlan = plan
                 this.recordingPaused.set(false)
+
+                // Registered before any audio resource is opened, so there is always someone to release them.
+                callback.asBinder().linkToDeath(appDeathRecipient, 0)
 
                 AppLogger.i(
                     "Recording session accepted. " +
@@ -479,6 +499,8 @@ class ShellRecordingEngine {
             }
 
             outputFile = null
+            // Throws if it was never linked, which is fine.
+            runCatching { recordingCallback?.asBinder()?.unlinkToDeath(appDeathRecipient, 0) }
             recordingCallback = null
             recordingPaused.set(false)
             detachShutdownHook()

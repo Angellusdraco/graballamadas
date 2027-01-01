@@ -370,7 +370,10 @@ class AppPreferences(context: Context) {
     /** Gets the configured audio source. */
     fun getAudioSource(): RecordingSource {
         val audioSourceKey = getString(Key.AUDIO_SOURCE) ?: DefaultsValue.AUDIO_SOURCE.key
-        return RecordingSource.fromKey(audioSourceKey) ?: DefaultsValue.AUDIO_SOURCE
+        return RecordingSource.fromKey(audioSourceKey)
+            // Fork: Remote submix diverts the sound away from the speaker, so it is never used.
+            ?.takeIf { it != RecordingSource.REMOTE_SUBMIX }
+            ?: DefaultsValue.AUDIO_SOURCE
     }
     
     /** Sets the configured audio source. */

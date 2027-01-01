@@ -63,6 +63,7 @@ import com.kitsumed.shizucallrecorder.R
 import com.kitsumed.shizucallrecorder.data.AppPreferences
 import com.kitsumed.shizucallrecorder.services.callDetection.CallDetectionMode
 import com.kitsumed.shizucallrecorder.system.PersistentFolderPickerContract
+import com.kitsumed.shizucallrecorder.system.openGithub
 import com.kitsumed.shizucallrecorder.system.openGithubReportIssue
 import com.kitsumed.shizucallrecorder.system.openGithubWiki
 import com.kitsumed.shizucallrecorder.system.storage.SafHelper
@@ -249,6 +250,17 @@ private fun AboutSection(versionString: String) {
         ListItem(colors = ListItemDefaults.colors(containerColor = Color.Transparent)) {
             Text(versionString)
         }
+        // Fork notice and attribution, required by the additional terms of the original license.
+        Text(
+            text = stringResource(R.string.fork_notice),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
+        OutlinedButton(
+            onClick = { context.openGithub() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) { Text(stringResource(R.string.fork_open_original)) }
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -814,6 +826,8 @@ private fun AudioSection(preferences: AppPreferences, updateTrigger: Int, action
         // Items that require an API level not available on this device are shown as disabled.
         val audioSourceOptions = RecordingSource.entries
             .filter { !it.isDebugOnly || isDebugEnabled }
+            // Fork: Remote submix diverts the sound away from the speaker, so it is not offered.
+            .filter { it != RecordingSource.REMOTE_SUBMIX }
             .map { source ->
                 OptionItem(
                     key = source.key,

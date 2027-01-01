@@ -39,6 +39,9 @@ class AudioEncoder(
          * Unit: microseconds
          */
         private const val CODEC_TIMEOUT_US = 1_000L
+
+        /** Maximum time [finish] waits on each of its steps. A stalled MediaCodec must not block the end of the session. */
+        private const val FINISH_TIMEOUT_MS = 2_000L
     }
 
     private val mediaCodec = MediaCodec.createEncoderByType(codec.mimeType)
@@ -51,6 +54,8 @@ class AudioEncoder(
     private var muxerStarted = false
     private var audioTrack = -1
     private var inputEnded = false
+    // Read by the encoder thread and written by the thread that stops the session.
+    @Volatile
     private var released = false
 
     init {
@@ -167,7 +172,11 @@ class AudioEncoder(
             return
         }
 
-        val inputIndex = waitForInputBuffer()
+        val inputIndex = waitForInputBuffer(deadlineNs = finishDeadline())
+        if (inputIndex < 0) {
+            AppLogger.w("MediaCodec gave no input buffer in $FINISH_TIMEOUT_MS ms. Closing the file without the end-of-stream signal.")
+            return
+        }
 
         mediaCodec.queueInputBuffer(
             inputIndex,
@@ -179,8 +188,13 @@ class AudioEncoder(
 
         inputEnded = true
 
-        drainOutput(waitForEndOfStream = true)
+        drainOutput(waitForEndOfStream = true, deadlineNs = finishDeadline())
     }
+
+    private fun finishDeadline(): Long = System.nanoTime() + FINISH_TIMEOUT_MS * 1_000_000L
+
+    /** @return true if [deadlineNs] is set and has passed. */
+    private fun isPast(deadlineNs: Long?): Boolean = deadlineNs != null && System.nanoTime() - deadlineNs >= 0
 
     /**
      * Releases MediaCodec and MediaMuxer.
@@ -229,10 +243,11 @@ class AudioEncoder(
     /**
      * Waits for an available input buffer from MediaCodec.
      *
-     * @return The index of the available input buffer, or -1 if the encoder was released.
+     * @param deadlineNs Optional [System.nanoTime] limit for the wait.
+     * @return The index of the available input buffer, or -1 if the encoder was released or the deadline passed.
      */
-    private fun waitForInputBuffer(): Int {
-        while (!released) {
+    private fun waitForInputBuffer(deadlineNs: Long? = null): Int {
+        while (!released && !isPast(deadlineNs)) {
             val inputIndex = mediaCodec.dequeueInputBuffer(CODEC_TIMEOUT_US)
 
             if (inputIndex >= 0) {
@@ -246,9 +261,14 @@ class AudioEncoder(
     /**
      * Drains the output buffers from MediaCodec (encoded data) and writes them to MediaMuxer (write the encoded data to the file).
      * @param waitForEndOfStream If true, will continue draining until the end of stream is reached.
+     * @param deadlineNs Optional [System.nanoTime] limit for the wait.
      */
-    private fun drainOutput(waitForEndOfStream: Boolean = false) {
+    private fun drainOutput(waitForEndOfStream: Boolean = false, deadlineNs: Long? = null) {
         while (!released) {
+            if (isPast(deadlineNs)) {
+                AppLogger.w("MediaCodec did not reach the end of stream in $FINISH_TIMEOUT_MS ms. Closing the file as is.")
+                return
+            }
             when (val outputIndex = mediaCodec.dequeueOutputBuffer(bufferInfo, CODEC_TIMEOUT_US)) {
                 // When no more encoded data is waiting, we can exit
                 MediaCodec.INFO_TRY_AGAIN_LATER -> {
